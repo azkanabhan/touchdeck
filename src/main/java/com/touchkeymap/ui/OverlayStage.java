@@ -38,6 +38,7 @@ public final class OverlayStage {
     private final ExecutionManager executionManager;
     private final Runnable onOpenStudio;
     private final Runnable onSaveProfile;
+    private final Runnable onExit;
 
     private Profile currentProfile;
     private List<Profile> allProfiles = List.of();
@@ -51,6 +52,8 @@ public final class OverlayStage {
     private final Button profileBtn = new Button("Profile");
     private final Button arrangeBtn = new Button("Arrange");
     private final Button studioBtn = new Button("Studio");
+    private final Button hideBtn = new Button("—");
+    private final Button exitBtn = new Button("✕");
 
     private final Map<String, StackPane> buttonNodes = new HashMap<>();
     private final Map<String, Label> badgeLabels = new HashMap<>();
@@ -61,11 +64,13 @@ public final class OverlayStage {
     public OverlayStage(
             ExecutionManager executionManager,
             Runnable onOpenStudio,
-            Runnable onSaveProfile
+            Runnable onSaveProfile,
+            Runnable onExit
     ) {
         this.executionManager = executionManager;
         this.onOpenStudio = onOpenStudio;
         this.onSaveProfile = onSaveProfile;
+        this.onExit = onExit;
         this.stage = new Stage(StageStyle.TRANSPARENT);
         this.stage.setTitle("TouchKeymap Overlay");
         this.stage.setAlwaysOnTop(true);
@@ -127,7 +132,19 @@ public final class OverlayStage {
             }
         });
 
-        controlBar.getChildren().addAll(dragGrip, statusLabel, spacer, profileBtn, pauseBtn, stopBtn, arrangeBtn, studioBtn);
+        styleBarButton(hideBtn, "#334155", "#CBD5E1");
+        hideBtn.setTooltip(new Tooltip("Hide to Taskbar Tray"));
+        hideBtn.setOnAction(e -> hide());
+
+        styleBarButton(exitBtn, "#991B1B", "#FFFFFF");
+        exitBtn.setTooltip(new Tooltip("Exit TouchDeck"));
+        exitBtn.setOnAction(e -> {
+            if (onExit != null) {
+                onExit.run();
+            }
+        });
+
+        controlBar.getChildren().addAll(dragGrip, statusLabel, spacer, profileBtn, pauseBtn, stopBtn, arrangeBtn, studioBtn, hideBtn, exitBtn);
 
         // Drag entire overlay via controlBar background
         controlBar.setOnMousePressed(e -> {
@@ -195,6 +212,22 @@ public final class OverlayStage {
     public void show() {
         stage.show();
         Platform.runLater(() -> hwnd = Win32WindowHelper.applyNoActivateTopmost(stage));
+    }
+
+    public void hide() {
+        stage.hide();
+    }
+
+    public void toggleVisible() {
+        if (stage.isShowing()) {
+            hide();
+        } else {
+            show();
+        }
+    }
+
+    public boolean isShowing() {
+        return stage.isShowing();
     }
 
     public void setProfiles(List<Profile> profiles, Profile active) {
