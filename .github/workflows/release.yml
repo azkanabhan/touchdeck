@@ -1,4 +1,4 @@
-git commit --amend --no-editname: Build & Release Windows App
+name: Build & Release Windows App
 
 on:
   push:
