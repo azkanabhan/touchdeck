@@ -75,6 +75,16 @@ java -jar target\touch-keymap-1.0.0.jar
 
 *(Alternatively, you can launch directly with `.\mvnw.cmd javafx:run`.)*
 
+### Optional: Build a Standalone `TouchDeck.exe`
+
+JDK 21 includes `jpackage`, so you can bundle the app and its runtime into a double-clickable Windows `.exe` (no separate Java install required on target PCs):
+
+```powershell
+.\build-exe.ps1
+```
+
+This creates `target\dist\TouchDeck\TouchDeck.exe`. *(If you want a setup installer `.exe` instead of a portable folder, install WiX Toolset 3.x and change `--type app-image` to `--type exe` in `build-exe.ps1`.)*
+
 On first launch, a floating **TouchDeck Overlay** window appears with a starter profile (`General Work Pad`) containing example buttons (`Copy`, `Paste`, `Save`, `Undo`, and `Auto Click`).
 
 ---
